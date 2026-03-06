@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Nota PAU - Comunitat Valenciana</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card h2 {
+            color: #00d9ff;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: #00ff88;
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #00d9ff;
+        }
+
+        input[type="number"]::placeholder {
+            color: #666;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.3);
+        }
+
+        .resultado {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            display: none;
+        }
+
+        .resultado.visible {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nota-grande {
+            font-size: 3rem;
+            font-weight: bold;
+            text-align: center;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nota-label {
+            text-align: center;
+            color: #888;
+            margin-bottom: 20px;
+        }
+
+        .desglose {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .desglose-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+
+        .desglose-item span {
+            display: block;
+        }
+
+        .desglose-item .valor {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #00d9ff;
+        }
+
+        .desglose-item .etiqueta {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .info-box {
+            background: rgba(0, 217, 255, 0.1);
+            border-left: 4px solid #00d9ff;
+            padding: 15px;
+            border-radius: 0 10px 10px 0;
+            margin-top: 20px;
+            font-size: 1rem;
+            color: #ccc;
+        }
+
+        .error-box {
+            background: rgba(255, 100, 100, 0.1);
+            border-left: 4px solid #ff6464;
+            padding: 15px;
+            border-radius: 0 10px 10px 0;
+            margin-top: 20px;
+            font-size: 1rem;
+            color: #ff6464;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 Calculadora PAU</h1>
+        <p class="subtitle">Comunitat Valenciana - Calcula tu nota de admisión</p>
+
+        <!-- Nota Media Bachillerato -->
+        <div class="card">
+            <h2>Nota Media Bachillerato</h2>
+            <div class="form-group">
+                <label>Nota media de Bachillerato (0-10)</label>
+                <input type="number" id="nota_bach" min="0" max="10" step="0.01" placeholder="Ej: 7.85">
+            </div>
+        </div>
+
+        <!-- Fase Obligatoria -->
+        <div class="card">
+            <h2>Fase Obligatoria (5 exámenes)</h2>
+            <p style="color: #888; font-size: 0.85rem; margin-bottom: 15px;">
+                5 exámenes obligatorios en la Comunitat Valenciana. Cada uno sobre 10 puntos.
+            </p>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Lengua Castellana y Literatura II</label>
+                    <input type="number" id="lengua" min="0" max="10" step="0.01" placeholder="0-10">
+                </div>
+                <div class="form-group">
+                    <label>Valencià: Llengua i Literatura II</label>
+                    <input type="number" id="valencia" min="0" max="10" step="0.01" placeholder="0-10">
+                </div>
+                <div class="form-group">
+                    <label>Idioma Extranjero (Inglés, Francés...)</label>
+                    <input type="number" id="idioma" min="0" max="10" step="0.01" placeholder="0-10">
+                </div>
+                <div class="form-group">
+                    <label>Historia de España / Filosofía</label>
+                    <input type="number" id="historia" min="0" max="10" step="0.01" placeholder="0-10">
+                </div>
+            </div>
+            <div class="form-group" style="margin-top: 15px;">
+                <label>Materia de modalidad (Matemáticas, Latín, etc.)</label>
+                <input type="number" id="modalidad" min="0" max="10" step="0.01" placeholder="0-10">
+            </div>
+        </div>
+
+        <!-- Fase Específica -->
+        <div class="card">
+            <h2>Fase de Admisión (Voluntaria)</h2>
+            <p style="color: #888; font-size: 0.85rem; margin-bottom: 15px;">
+                Hasta 2 asignaturas que ponderen 0.2 para tu carrera. Solo cuentan si sacas más de 5.
+            </p>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Específica 1 (pond. 0.2)</label>
+                    <input type="number" id="especifica1" min="0" max="10" step="0.01" placeholder="0-10 (opcional)">
+                </div>
+                <div class="form-group">
+                    <label>Específica 2 (pond. 0.2)</label>
+                    <input type="number" id="especifica2" min="0" max="10" step="0.01" placeholder="0-10 (opcional)">
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-primary" onclick="calcularNota()">
+            📊 CALCULAR MI NOTA DE ADMISIÓN
+        </button>
+
+        <!-- Resultado -->
+        <div class="resultado" id="resultado">
+            <div class="nota-grande" id="nota_final">0.000</div>
+            <div class="nota-label">Nota de Admisión (sobre 14)</div>
+            
+            <div class="desglose">
+                <div class="desglose-item">
+                    <span class="valor" id="res_bach">-</span>
+                    <span class="etiqueta">60% Bachillerato</span>
+                </div>
+                <div class="desglose-item">
+                    <span class="valor" id="res_fase">-</span>
+                    <span class="etiqueta">40% Fase Obligatoria</span>
+                </div>
+                <div class="desglose-item">
+                    <span class="valor" id="res_base">-</span>
+                    <span class="etiqueta">Nota Base (máx 10)</span>
+                </div>
+                <div class="desglose-item">
+                    <span class="valor" id="res_extra">-</span>
+                    <span class="etiqueta">Puntos Extra (máx 4)</span>
+                </div>
+            </div>
+
+            <div class="info-box" id="mensaje"></div>
+        </div>
+
+        <!-- Fórmula -->
+        <div class="card" style="margin-top: 20px;">
+            <h2>📐 Fórmula (Comunitat Valenciana)</h2>
+            <p style="color: #ccc; line-height: 1.8;">
+                <strong style="color: #00ff88;">Nota Base</strong> = (0.6 × Nota Bach) + (0.4 × Media 5 exámenes)<br>
+                <strong style="color: #00d9ff;">Nota Admisión</strong> = Nota Base + (E1 × 0.2) + (E2 × 0.2)<br><br>
+                <span style="color: #888;">
+                    Los 5 exámenes: Castellano, Valencià, Idioma, Historia/Filosofía, Modalidad<br>
+                    Máximo: 10 (base) + 4 (específicas) = <strong>14 puntos</strong>
+                </span>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function calcularNota() {
+            // Obtener valores
+            const notaBach = parseFloat(document.getElementById('nota_bach').value) || 0;
+            const lengua = parseFloat(document.getElementById('lengua').value) || 0;
+            const valencia = parseFloat(document.getElementById('valencia').value) || 0;
+            const idioma = parseFloat(document.getElementById('idioma').value) || 0;
+            const historia = parseFloat(document.getElementById('historia').value) || 0;
+            const modalidad = parseFloat(document.getElementById('modalidad').value) || 0;
+            const esp1 = parseFloat(document.getElementById('especifica1').value) || 0;
+            const esp2 = parseFloat(document.getElementById('especifica2').value) || 0;
+
+            // Validar rangos
+            const notas = [notaBach, lengua, valencia, idioma, historia, modalidad, esp1, esp2];
+            for (let nota of notas) {
+                if (nota < 0 || nota > 10) {
+                    document.getElementById('mensaje').className = 'error-box';
+                    document.getElementById('mensaje').innerHTML = "⚠️ Las notas deben estar entre 0 y 10";
+                    document.getElementById('resultado').classList.add('visible');
+                    return;
+                }
+            }
+
+            // Calcular media fase obligatoria (5 exámenes)
+            const mediaFase = (lengua + valencia + idioma + historia + modalidad) / 5;
+
+            // Calcular nota base (sobre 10)
+            const aportacionBach = notaBach * 0.6;
+            const aportacionFase = mediaFase * 0.4;
+            const notaBase = aportacionBach + aportacionFase;
+
+            // Fase específica (solo si >= 5)
+            const puntosEsp1 = esp1 >= 5 ? esp1 * 0.2 : 0;
+            const puntosEsp2 = esp2 >= 5 ? esp2 * 0.2 : 0;
+            const puntosExtra = puntosEsp1 + puntosEsp2;
+
+            // Nota final de admisión
+            const notaAdmision = notaBase + puntosExtra;
+
+            // Mostrar resultados
+            document.getElementById('nota_final').textContent = notaAdmision.toFixed(3);
+            document.getElementById('res_bach').textContent = aportacionBach.toFixed(2);
+            document.getElementById('res_fase').textContent = aportacionFase.toFixed(2);
+            document.getElementById('res_base').textContent = notaBase.toFixed(3);
+            document.getElementById('res_extra').textContent = "+" + puntosExtra.toFixed(2);
+
+            // Mensaje según nota
+            let emoji, msg;
+            if (notaAdmision >= 13) {
+                emoji = "🏆";
+                msg = "¡Excelente! Puedes acceder a casi cualquier carrera.";
+            } else if (notaAdmision >= 11) {
+                emoji = "🌟";
+                msg = "¡Muy bien! Tienes acceso a carreras de nota alta.";
+            } else if (notaAdmision >= 9) {
+                emoji = "👍";
+                msg = "Buena nota. Muchas opciones disponibles.";
+            } else if (notaAdmision >= 7) {
+                emoji = "📚";
+                msg = "Nota media. Consulta las notas de corte de tus opciones.";
+            } else {
+                emoji = "💪";
+                msg = "Sigue trabajando. Revisa carreras con nota de corte baja.";
+            }
+
+            document.getElementById('mensaje').className = 'info-box';
+            document.getElementById('mensaje').innerHTML = emoji + " " + msg;
+            document.getElementById('resultado').classList.add('visible');
+        }
+    </script>
+    <a href="../index.html">
+        <button style="background-color: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;">Volver a la página principal</button>
+    </a>
+</body>
+</html>
+
